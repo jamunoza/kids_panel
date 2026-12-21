@@ -15,6 +15,10 @@ Después: Ajustes → Dispositivos y servicios → Añadir integración → *Kid
 1. Crea un usuario **no administrador** por cada hijo.
 2. En la integración, pulsa *Configurar*, elige el usuario y las entidades visibles.
 
+## App Android
+
+Código en `android/` (Kotlin + Compose). El APK se compila con GitHub Actions: pestaña *Actions* → *Build Android APK* → artefacto `kids-panel-debug-apk`. Instálalo en el móvil (permitir orígenes desconocidos) e inicia sesión con la URL de HA (`http://IP:8123`), usuario y contraseña del hijo.
+
 ## API
 
 Requiere `Authorization: Bearer <token>` del usuario.
