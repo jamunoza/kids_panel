@@ -45,7 +45,8 @@ class Session(context: Context) {
 
     val loggedIn get() = baseUrl.isNotEmpty() && refreshToken.isNotEmpty()
 
-    fun clear() = prefs.edit().clear().apply()
+    /** Drops the tokens but remembers the server URL. */
+    fun clear() = prefs.edit().remove("access").remove("refresh").apply()
 }
 
 class HaApi(private val session: Session) {
@@ -127,7 +128,9 @@ class HaApi(private val session: Session) {
             ),
             "application/x-www-form-urlencoded",
         )
-        if (code != 200) throw AuthException("Sesión caducada")
+        // Only an explicit rejection ends the session; outages (e.g. HA restarting) must not log out.
+        if (code == 400 || code == 401 || code == 403) throw AuthException("Sesión caducada")
+        if (code != 200) throw Exception("Servidor no disponible ($code)")
         session.accessToken = JSONObject(res).getString("access_token")
     }
 

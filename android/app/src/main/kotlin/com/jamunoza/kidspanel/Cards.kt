@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -116,10 +117,24 @@ fun LightCard(e: Entity, call: Call) {
                     OutlinedButton(
                         onClick = { call(e.id, "turn_on", JSONObject().put("color_temp_kelvin", k)) },
                         border = BorderStroke(1.dp, Palette.primary),
-                    ) { Text(label, fontSize = 12.sp) }
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                    ) { Text(label, fontSize = 12.sp, maxLines = 1, softWrap = false) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CoverButton(label: String, modifier: Modifier, outlined: Boolean = false, onClick: () -> Unit) {
+    val padding = PaddingValues(horizontal = 4.dp, vertical = 10.dp)
+    val text: @Composable () -> Unit = {
+        Text(label, fontSize = 14.sp, maxLines = 1, softWrap = false)
+    }
+    if (outlined) {
+        OutlinedButton(onClick, modifier, contentPadding = padding, border = BorderStroke(1.dp, Palette.primary)) { text() }
+    } else {
+        Button(onClick, modifier, contentPadding = padding) { text() }
     }
 }
 
@@ -145,11 +160,11 @@ fun CoverCard(e: Entity, call: Call) {
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button({ call(e.id, "open_cover", null) }, Modifier.weight(1f)) { Text("Abrir") }
+            CoverButton("Abrir", Modifier.weight(1f)) { call(e.id, "open_cover", null) }
             if (e.canStop) {
-                OutlinedButton({ call(e.id, "stop_cover", null) }, Modifier.weight(1f)) { Text("Parar") }
+                CoverButton("Parar", Modifier.weight(1f), outlined = true) { call(e.id, "stop_cover", null) }
             }
-            Button({ call(e.id, "close_cover", null) }, Modifier.weight(1f)) { Text("Cerrar") }
+            CoverButton("Cerrar", Modifier.weight(1f)) { call(e.id, "close_cover", null) }
         }
         if (e.canPosition) {
             var level by remember(e.position) { mutableFloatStateOf(pos.toFloat()) }
