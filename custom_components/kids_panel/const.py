@@ -9,7 +9,7 @@ ALLOWED_SERVICES: dict[str, set[str]] = {
     "switch": {"turn_on", "turn_off", "toggle"},
     "fan": {"turn_on", "turn_off", "toggle"},
     "input_boolean": {"turn_on", "turn_off", "toggle"},
-    "cover": {"open_cover", "close_cover", "stop_cover", "toggle"},
+    "cover": {"open_cover", "close_cover", "stop_cover", "set_cover_position", "toggle"},
     "scene": {"turn_on"},
     "script": {"turn_on"},
     "button": {"press"},
@@ -25,4 +25,4 @@ ALLOWED_SERVICES: dict[str, set[str]] = {
 }
 
 # Service data keys the app may pass through.
-ALLOWED_DATA_KEYS = {"brightness_pct", "rgb_color", "color_temp_kelvin"}
+ALLOWED_DATA_KEYS = {"brightness_pct", "rgb_color", "color_temp_kelvin", "position"}

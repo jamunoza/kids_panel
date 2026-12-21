@@ -15,7 +15,17 @@ data class Entity(
     val domain: String,
     val state: String,
     val services: List<String>,
+    val canDim: Boolean = false,
+    val canColor: Boolean = false,
+    val canTemp: Boolean = false,
+    val brightnessPct: Int? = null,
+    val rgb: Triple<Int, Int, Int>? = null,
+    val position: Int? = null,
+    val canPosition: Boolean = false,
+    val canStop: Boolean = false,
 )
+
+data class Dashboard(val userName: String, val entities: List<Entity>)
 
 class AuthException(message: String) : Exception(message)
 
@@ -131,26 +141,39 @@ class HaApi(private val session: Session) {
         return r
     }
 
-    suspend fun entities(): List<Entity> = withContext(Dispatchers.IO) {
+    suspend fun dashboard(): Dashboard = withContext(Dispatchers.IO) {
         val (code, text) = authed("/api/kids_panel/entities", "GET")
         if (code != 200) throw Exception("Error $code")
-        val arr = JSONArray(text)
-        (0 until arr.length()).map {
+        val root = JSONObject(text)
+        val arr = root.getJSONArray("entities")
+        val list = (0 until arr.length()).map {
             val o = arr.getJSONObject(it)
             val s = o.getJSONArray("services")
+            val rgbArr = o.optJSONArray("rgb_color")
             Entity(
-                o.getString("entity_id"),
-                o.getString("name"),
-                o.getString("domain"),
-                o.getString("state"),
-                (0 until s.length()).map(s::getString),
+                id = o.getString("entity_id"),
+                name = o.getString("name"),
+                domain = o.getString("domain"),
+                state = o.getString("state"),
+                services = (0 until s.length()).map(s::getString),
+                canDim = o.optBoolean("can_dim"),
+                canColor = o.optBoolean("can_color"),
+                canTemp = o.optBoolean("can_temp"),
+                brightnessPct = if (o.isNull("brightness_pct")) null else o.optInt("brightness_pct"),
+                rgb = rgbArr?.let { r -> Triple(r.getInt(0), r.getInt(1), r.getInt(2)) },
+                position = if (o.isNull("position")) null else o.optInt("position"),
+                canPosition = o.optBoolean("can_position"),
+                canStop = o.optBoolean("can_stop"),
             )
         }
+        Dashboard(root.getJSONObject("user").optString("name"), list)
     }
 
-    suspend fun callService(entityId: String, service: String) = withContext(Dispatchers.IO) {
-        val body = JSONObject().put("entity_id", entityId).put("service", service).toString()
-        val (code, _) = authed("/api/kids_panel/call_service", "POST", body)
-        if (code != 200) throw Exception("Error $code")
-    }
+    suspend fun callService(entityId: String, service: String, data: JSONObject? = null) =
+        withContext(Dispatchers.IO) {
+            val body = JSONObject().put("entity_id", entityId).put("service", service)
+                .put("data", data ?: JSONObject()).toString()
+            val (code, _) = authed("/api/kids_panel/call_service", "POST", body)
+            if (code != 200) throw Exception("Error $code")
+        }
 }
