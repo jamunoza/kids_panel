@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {"user": {"title": "Kids Panel", "description": "Set up Kids Panel. Assign entities to users from the integration options."}},
+    "abort": {"single_instance_allowed": "Already configured."}
+  },
+  "options": {
+    "step": {
+      "init": {"title": "Select user", "data": {"user": "User"}},
+      "entities": {"title": "Visible entities", "data": {"entities": "Entities"}}
+    },
+    "abort": {"no_users": "Create a non-admin user first."}
+  }
+}

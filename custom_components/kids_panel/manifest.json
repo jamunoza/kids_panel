@@ -1,0 +1,11 @@
+{
+  "domain": "kids_panel",
+  "name": "Kids Panel",
+  "version": "0.1.0",
+  "documentation": "https://example.com/kids_panel",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "iot_class": "calculated",
+  "requirements": []
+}
