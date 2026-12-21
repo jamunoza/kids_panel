@@ -1,7 +1,7 @@
 {
   "domain": "kids_panel",
   "name": "Kids Panel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "documentation": "https://github.com/jamunoza/kids_panel",
   "codeowners": ["@jamunoza"],
   "config_flow": true,

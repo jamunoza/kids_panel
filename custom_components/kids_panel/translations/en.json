@@ -1,13 +1,36 @@
 {
   "config": {
-    "step": {"user": {"title": "Kids Panel", "description": "Set up Kids Panel. Assign entities to users from the integration options."}},
-    "abort": {"single_instance_allowed": "Already configured."}
+    "step": {
+      "user": {
+        "title": "Kids Panel",
+        "description": "Set up Kids Panel. Assign entities to users from the integration options."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
   },
   "options": {
     "step": {
-      "init": {"title": "Select user", "data": {"user": "User"}},
-      "entities": {"title": "Visible entities", "data": {"entities": "Entities"}}
+      "init": {
+        "title": "Select user",
+        "data": {
+          "user": "User"
+        }
+      },
+      "entities": {
+        "title": "Visible entities",
+        "data": {
+          "entities": "Entities"
+        }
+      },
+      "names": {
+        "title": "Display names",
+        "description": "Optional name shown in the app. Leave empty to use the default."
+      }
     },
-    "abort": {"no_users": "Create a non-admin user first."}
+    "abort": {
+      "no_users": "Create a non-admin user first."
+    }
   }
 }

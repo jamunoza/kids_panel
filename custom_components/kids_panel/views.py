@@ -10,7 +10,7 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.components.cover import CoverEntityFeature
 from homeassistant.core import HomeAssistant, State
 
-from .const import ALLOWED_DATA_KEYS, ALLOWED_SERVICES, CONF_ASSIGNMENTS, DOMAIN
+from .const import ALLOWED_DATA_KEYS, ALLOWED_SERVICES, CONF_ASSIGNMENTS, CONF_NAMES, DOMAIN
 
 
 def _allowed_entities(hass: HomeAssistant, request: web.Request) -> list[str] | None:
@@ -21,11 +21,13 @@ def _allowed_entities(hass: HomeAssistant, request: web.Request) -> list[str] | 
     return list(entry.options.get(CONF_ASSIGNMENTS, {}).get(user.id, []))
 
 
-def _describe(entity_id: str, domain: str, state: State) -> dict[str, Any]:
+def _describe(
+    entity_id: str, domain: str, state: State, custom_name: str | None = None
+) -> dict[str, Any]:
     attrs = state.attributes
     info: dict[str, Any] = {
         "entity_id": entity_id,
-        "name": state.name,
+        "name": custom_name or state.name,
         "domain": domain,
         "state": state.state,
         "services": sorted(ALLOWED_SERVICES.get(domain, set())),
@@ -80,13 +82,14 @@ class KidsPanelEntitiesView(HomeAssistantView):
         allowed = _allowed_entities(hass, request)
         if allowed is None:
             return self.json_message("Not configured", HTTPStatus.NOT_FOUND)
+        names = hass.data[DOMAIN].options.get(CONF_NAMES, {}).get(request["hass_user"].id, {})
         result = []
         for entity_id in allowed:
             state = hass.states.get(entity_id)
             if state is None:
                 continue
             domain = entity_id.split(".")[0]
-            result.append(_describe(entity_id, domain, state))
+            result.append(_describe(entity_id, domain, state, names.get(entity_id)))
         user = request["hass_user"]
         return self.json(
             {"user": {"id": user.id, "name": user.name}, "entities": result}

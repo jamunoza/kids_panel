@@ -2,6 +2,7 @@
 
 DOMAIN = "kids_panel"
 CONF_ASSIGNMENTS = "assignments"  # {user_id: [entity_id, ...]}
+CONF_NAMES = "names"  # {user_id: {entity_id: custom name}}
 
 # Only these services may be called from the app, per domain.
 ALLOWED_SERVICES: dict[str, set[str]] = {

@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kids Panel",
+        "description": "Configura Kids Panel. Asigna entidades a los usuarios desde las opciones de la integración."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Seleccionar usuario",
+        "data": {
+          "user": "Usuario"
+        }
+      },
+      "entities": {
+        "title": "Entidades visibles",
+        "data": {
+          "entities": "Entidades"
+        }
+      },
+      "names": {
+        "title": "Nombres a mostrar",
+        "description": "Nombre opcional que se verá en la app. Déjalo vacío para usar el nombre por defecto."
+      }
+    },
+    "abort": {
+      "no_users": "Crea primero un usuario que no sea administrador."
+    }
+  }
+}

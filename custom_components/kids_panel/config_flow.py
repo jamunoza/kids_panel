@@ -14,7 +14,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .const import ALLOWED_SERVICES, CONF_ASSIGNMENTS, DOMAIN
+from .const import ALLOWED_SERVICES, CONF_ASSIGNMENTS, CONF_NAMES, DOMAIN
 
 
 class KidsPanelConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -44,6 +44,8 @@ class KidsPanelOptionsFlow(OptionsFlow):
 
     def __init__(self) -> None:
         self._user_id: str | None = None
+        self._entities: list[str] = []
+        self._assignments: dict[str, list[str]] = {}
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -80,8 +82,10 @@ class KidsPanelOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         assignments = dict(self.config_entry.options.get(CONF_ASSIGNMENTS, {}))
         if user_input is not None:
-            assignments[self._user_id] = user_input["entities"]
-            return self.async_create_entry(data={CONF_ASSIGNMENTS: assignments})
+            self._entities = user_input["entities"]
+            assignments[self._user_id] = self._entities
+            self._assignments = assignments
+            return await self.async_step_names()
         return self.async_show_form(
             step_id="entities",
             data_schema=vol.Schema(
@@ -96,3 +100,35 @@ class KidsPanelOptionsFlow(OptionsFlow):
                 }
             ),
         )
+
+    def _field_key(self, entity_id: str) -> str:
+        state = self.hass.states.get(entity_id)
+        return f"{state.name if state else entity_id} ({entity_id})"
+
+    async def async_step_names(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        all_names = {
+            uid: dict(n) for uid, n in self.config_entry.options.get(CONF_NAMES, {}).items()
+        }
+        current = all_names.get(self._user_id, {})
+        if user_input is not None:
+            names = {}
+            for entity_id in self._entities:
+                value = (user_input.get(self._field_key(entity_id)) or "").strip()
+                if value:
+                    names[entity_id] = value
+            all_names[self._user_id] = names
+            return self.async_create_entry(
+                data={CONF_ASSIGNMENTS: self._assignments, CONF_NAMES: all_names}
+            )
+        if not self._entities:
+            return await self.async_step_names({})
+        schema = {
+            vol.Optional(
+                self._field_key(e),
+                description={"suggested_value": current.get(e, "")},
+            ): str
+            for e in self._entities
+        }
+        return self.async_show_form(step_id="names", data_schema=vol.Schema(schema))
