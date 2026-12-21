@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- chimney -->
+    <path android:fillColor="#8A5A34" android:pathData="M64,30 h6 v12 h-6 z" />
+    <!-- walls -->
+    <path android:fillColor="#E8CFA1" android:pathData="M36,52 H72 V78 H36 Z" />
+    <path android:fillColor="#D2B27F" android:pathData="M36,72 H72 V78 H36 Z" />
+    <!-- roof -->
+    <path android:fillColor="#6B4226" android:pathData="M28,54 L54,30 L80,54 Z" />
+    <path android:fillColor="#8A5A34" android:pathData="M54,30 L80,54 H54 Z" />
+    <!-- door -->
+    <path android:fillColor="#4A2C17" android:pathData="M49,60 h10 a1,1 0 0 1 1,1 V78 H48 V61 a1,1 0 0 1 1,-1 z" />
+    <path android:fillColor="#E8CFA1" android:pathData="M57,70 a1,1 0 1 0 0.01,0 z" />
+    <!-- windows -->
+    <path android:fillColor="#A9DC8F" android:pathData="M39,58 h7 v7 h-7 z" />
+    <path android:fillColor="#A9DC8F" android:pathData="M62,58 h7 v7 h-7 z" />
+    <path android:fillColor="#6B4226" android:pathData="M42.2,58 h0.6 v7 h-0.6 z M39,61.2 h7 v0.6 h-7 z M65.2,58 h0.6 v7 h-0.6 z M62,61.2 h7 v0.6 h-7 z" />
+</vector>
